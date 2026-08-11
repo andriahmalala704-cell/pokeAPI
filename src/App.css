@@ -1,0 +1,162 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #649ed8;
+  color: #222;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.navbar {
+  height: 50px;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8%;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.navbar h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #222;
+}
+
+
+.navbar p {
+  color: #777;
+  font-size: 14px;
+}
+
+
+main {
+  width: 90%;
+  max-width: 1200px;
+  margin: 50px auto;
+}
+
+main h2 {
+  text-align: center;
+  font-size: 38px;
+  margin-bottom: 40px;
+}
+
+.pokemon-container {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 30px;
+}
+
+.pokemon-card {
+  position: relative;
+  background: rgb(236, 12, 12);
+  border-radius: 25px;
+  padding: 25px;
+  text-align: center;
+  overflow: hidden;
+
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+
+  transition: 
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.pokemon-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.pokemon-number {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+
+  background: #f1f3f5;
+  color: #888;
+
+  padding: 7px 12px;
+  border-radius: 20px;
+
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.pokemon-image {
+  height: 230px;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(
+    135deg,
+    #f8f9fa,
+    #e9ecef
+  );
+
+  border-radius: 20px;
+
+  margin-bottom: 20px;
+}
+
+.pokemon-image img {
+  width: 190px;
+  height: 190px;
+  object-fit: contain;
+
+  transition: transform 0.4s ease;
+}
+
+.pokemon-card:hover .pokemon-image img {
+  transform: scale(1.12) rotate(3deg);
+}
+
+
+.pokemon-info h3 {
+  font-size: 24px;
+  margin-bottom: 8px;
+  text-transform: capitalize;
+}
+
+.pokemon-info p {
+  color: #080808e8;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .pokemon-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .navbar p {
+    display: none;
+  }
+
+  main {
+    width: 90%;
+    margin-top: 35px;
+  }
+
+  main h2 {
+    font-size: 30px;
+  }
+
+  .pokemon-container {
+    grid-template-columns: 1fr;
+  }
+}
