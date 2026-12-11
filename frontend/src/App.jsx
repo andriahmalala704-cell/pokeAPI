@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import "./App.css";
 
 const API_URL = "http://localhost:5000/api/pokemon";
+const LIMIT = 20;
 
 function App() {
   const [selectedPokemon, setSelectedPokemon] = useState(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [search, setSearch] = useState("");
   const [pokemons, setPokemons] = useState([]);
+  const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -17,7 +19,7 @@ function App() {
       setError("");
 
       try {
-        const reponse = await fetch(`${API_URL}?limit=20&offset=0`);
+        const reponse = await fetch(`${API_URL}?limit=${LIMIT}&offset=${offset}`);
         if (!reponse.ok) {
           throw new Error("Impossible de charger les Pokémon depuis le serveur.");
         }
@@ -29,7 +31,7 @@ function App() {
           const idExtrait =
               item.id ||
               Number(item.url?.split("/").filter(Boolean).pop()) ||
-              index + 1;
+              offset + index + 1;
 
           return {
             id: idExtrait,
@@ -49,7 +51,7 @@ function App() {
     };
 
     chargerPokemons();
-  }, []);
+  }, [offset]);
 
   const ouvrirDetails = async (pokemon) => {
     setSelectedPokemon(pokemon);
@@ -79,6 +81,8 @@ function App() {
       pokemon.name.toLowerCase().includes(search.toLowerCase())
   );
 
+  const pageActuelle = Math.floor(offset / LIMIT) + 1;
+
   return (
       <div className="app">
         <header className="navbar">
@@ -100,24 +104,48 @@ function App() {
           {loading ? (
               <p style={{ color: "#ffffff" }}>Chargement en cours...</p>
           ) : (
-              <div className="pokemon-container">
-                {filteredPokemons.map((pokemon) => (
-                    <div
-                        className="pokemon-card"
-                        key={pokemon.id}
-                        onClick={() => ouvrirDetails(pokemon)}
-                    >
-                      <div className="pokemon-image">
-                        <img src={pokemon.image} alt={pokemon.name} />
-                      </div>
+              <>
+                <div className="pokemon-container">
+                  {filteredPokemons.map((pokemon) => (
+                      <div
+                          className="pokemon-card"
+                          key={pokemon.id}
+                          onClick={() => ouvrirDetails(pokemon)}
+                      >
+                        <div className="pokemon-image">
+                          <img src={pokemon.image} alt={pokemon.name} />
+                        </div>
 
-                      <div className="pokemon-info">
-                        <h3>{pokemon.name}</h3>
-                        <p>id: {pokemon.id}</p>
+                        <div className="pokemon-info">
+                          <h3>{pokemon.name}</h3>
+                          <p>id: {pokemon.id}</p>
+                        </div>
                       </div>
-                    </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+
+                <div className="pagination">
+                  <button
+                      type="button"
+                      className="pagination-btn"
+                      disabled={offset === 0 || loading}
+                      onClick={() => setOffset((prev) => Math.max(0, prev - LIMIT))}
+                  >
+                    Précédent
+                  </button>
+
+                  <span className="pagination-info">Page {pageActuelle}</span>
+
+                  <button
+                      type="button"
+                      className="pagination-btn"
+                      disabled={loading}
+                      onClick={() => setOffset((prev) => prev + LIMIT)}
+                  >
+                    Suivant
+                  </button>
+                </div>
+              </>
           )}
 
           {selectedPokemon && (
