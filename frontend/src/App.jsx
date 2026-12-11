@@ -4,6 +4,8 @@ import "./App.css";
 const API_URL = "http://localhost:5000/api/pokemon";
 
 function App() {
+  const [selectedPokemon, setSelectedPokemon] = useState(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
   const [search, setSearch] = useState("");
   const [pokemons, setPokemons] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -49,6 +51,30 @@ function App() {
     chargerPokemons();
   }, []);
 
+  const ouvrirDetails = async (pokemon) => {
+    setSelectedPokemon(pokemon);
+    setLoadingDetails(true);
+    try {
+      const reponse = await fetch(`${API_URL}/${pokemon.id}`);
+      if (reponse.ok) {
+        const details = await reponse.json();
+        setSelectedPokemon((prev) => ({
+          ...prev,
+          height: details.height,
+          weight: details.weight,
+          types: Array.isArray(details.types)
+              ? details.types
+                  .map((t) => (typeof t === "string" ? t : t.type?.name))
+                  .filter(Boolean)
+              : [],
+        }));
+      }
+    } catch {
+    } finally {
+      setLoadingDetails(false);
+    }
+  };
+
   const filteredPokemons = pokemons.filter((pokemon) =>
       pokemon.name.toLowerCase().includes(search.toLowerCase())
   );
@@ -76,7 +102,11 @@ function App() {
           ) : (
               <div className="pokemon-container">
                 {filteredPokemons.map((pokemon) => (
-                    <div className="pokemon-card" key={pokemon.id}>
+                    <div
+                        className="pokemon-card"
+                        key={pokemon.id}
+                        onClick={() => ouvrirDetails(pokemon)}
+                    >
                       <div className="pokemon-image">
                         <img src={pokemon.image} alt={pokemon.name} />
                       </div>
@@ -87,6 +117,48 @@ function App() {
                       </div>
                     </div>
                 ))}
+              </div>
+          )}
+
+          {selectedPokemon && (
+              <div className="modal-backdrop" onClick={() => setSelectedPokemon(null)}>
+                <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+                  <button
+                      type="button"
+                      className="modal-close"
+                      onClick={() => setSelectedPokemon(null)}
+                  >
+                    Fermer
+                  </button>
+                  <img
+                      src={selectedPokemon.image}
+                      alt={selectedPokemon.name}
+                      className="modal-image"
+                  />
+                  <h2>{selectedPokemon.name}</h2>
+                  <p className="modal-id">id: {selectedPokemon.id}</p>
+                  {loadingDetails ? (
+                      <p>Chargement des détails...</p>
+                  ) : (
+                      <div className="modal-details">
+                        {selectedPokemon.types?.length > 0 && (
+                            <p>
+                              <strong>Types :</strong> {selectedPokemon.types.join(", ")}
+                            </p>
+                        )}
+                        {typeof selectedPokemon.height === "number" && (
+                            <p>
+                              <strong>Taille :</strong> {(selectedPokemon.height / 10).toFixed(1)} m
+                            </p>
+                        )}
+                        {typeof selectedPokemon.weight === "number" && (
+                            <p>
+                              <strong>Poids :</strong> {(selectedPokemon.weight / 10).toFixed(1)} kg
+                            </p>
+                        )}
+                      </div>
+                  )}
+                </div>
               </div>
           )}
         </main>
