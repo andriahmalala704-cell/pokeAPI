@@ -1,115 +1,96 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
+
+const API_URL = "http://localhost:5000/api/pokemon";
 
 function App() {
   const [search, setSearch] = useState("");
+  const [pokemons, setPokemons] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const pokemons = [
-    {
-      id: 1,
-      name: "Bulbizarre",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/1.png"
-    },
-    {
-      id: 2,
-      name: "Herbizarre",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/2.png"
-    },
-    {
-      id: 3,
-      name: "Florizarre",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/3.png"
-    },
-    {
-      id: 4,
-      name: "Salamèche",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/4.png"
-    },
-    {
-      id: 5,
-      name: "Reptincel",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/5.png"
-    },
-    {
-      id: 6,
-      name: "Dracaufeu",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/6.png"
-    },
-    {
-      id: 7,
-      name: "Carapuce",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/7.png"
-    },
-    {
-      id: 8,
-      name: "Carabaffe",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/8.png"
-    },
-    {
-      id: 9,
-      name: "Tortank",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/9.png"
-    },
-    {
-      id: 25,
-      name: "Pikachu",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png"
-    },
-    {
-      id: 133,
-      name: "Évoli",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/133.png"
-    },
-    {
-      id: 150,
-      name: "Mewtwo",
-      image: "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/150.png"
-    }
-  ];
+  useEffect(() => {
+    const chargerPokemons = async () => {
+      setLoading(true);
+      setError("");
+
+      try {
+        const reponse = await fetch(`${API_URL}?limit=20&offset=0`);
+        if (!reponse.ok) {
+          throw new Error("Impossible de charger les Pokémon depuis le serveur.");
+        }
+
+        const donnees = await reponse.json();
+        const liste = Array.isArray(donnees) ? donnees : donnees.results || [];
+
+        const pokemonsFormates = liste.map((item, index) => {
+          const idExtrait =
+              item.id ||
+              Number(item.url?.split("/").filter(Boolean).pop()) ||
+              index + 1;
+
+          return {
+            id: idExtrait,
+            name: item.name,
+            image:
+                item.image ||
+                `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${idExtrait}.png`,
+          };
+        });
+
+        setPokemons(pokemonsFormates);
+      } catch (err) {
+        setError(err.message || "Erreur de connexion au backend.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    chargerPokemons();
+  }, []);
 
   const filteredPokemons = pokemons.filter((pokemon) =>
-    pokemon.name.toLowerCase().includes(search.toLowerCase())
+      pokemon.name.toLowerCase().includes(search.toLowerCase())
   );
 
   return (
-    <div className="app">
+      <div className="app">
+        <header className="navbar">
+          <h1>Pokémon</h1>
 
-      <header className="navbar">
-        <h1>Pokémon</h1>
+          <input
+              type="text"
+              placeholder="Rechercher un Pokémon..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+          />
+        </header>
 
-        <input
-          type="text"
-          placeholder="Rechercher un Pokémon..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </header>
+        <main>
+          {error && (
+              <p style={{ color: "#ffffff", marginBottom: "1rem" }}>{error}</p>
+          )}
 
-      <main>
-        <div className="pokemon-container">
+          {loading ? (
+              <p style={{ color: "#ffffff" }}>Chargement en cours...</p>
+          ) : (
+              <div className="pokemon-container">
+                {filteredPokemons.map((pokemon) => (
+                    <div className="pokemon-card" key={pokemon.id}>
+                      <div className="pokemon-image">
+                        <img src={pokemon.image} alt={pokemon.name} />
+                      </div>
 
-          {filteredPokemons.map((pokemon) => (
-            <div className="pokemon-card" key={pokemon.id}>
-
-              <div className="pokemon-image">
-                <img
-                  src={pokemon.image}
-                  alt={pokemon.name}
-                />
+                      <div className="pokemon-info">
+                        <h3>{pokemon.name}</h3>
+                        <p>id: {pokemon.id}</p>
+                      </div>
+                    </div>
+                ))}
               </div>
-
-              <div className="pokemon-info">
-                <h3>{pokemon.name}</h3>
-                <p>id: {pokemon.id}</p>
-              </div>
-
-            </div>
-          ))}
-
-        </div>
-      </main>
-
-    </div>
+          )}
+        </main>
+      </div>
   );
 }
 
