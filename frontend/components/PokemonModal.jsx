@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 export default function PokemonModal({ pokemon, onClose }) {
   const [details, setDetails] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -14,9 +15,13 @@ export default function PokemonModal({ pokemon, onClose }) {
         const reponse = await fetch(`/api/pokemon/${pokemon.id}`, {
           signal: controller.signal,
         });
-        if (reponse.ok) setDetails(await reponse.json());
-      } catch {
-        // En cas d'erreur, on affiche seulement les infos de base.
+        if (!reponse.ok) {
+          setError(`Détails indisponibles (erreur ${reponse.status}).`);
+          return;
+        }
+        setDetails(await reponse.json());
+      } catch (err) {
+        if (err.name !== "AbortError") setError("Détails indisponibles.");
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -27,14 +32,13 @@ export default function PokemonModal({ pokemon, onClose }) {
   }, [pokemon.id]);
 
   const types = Array.isArray(details?.types)
-    ? details.types
-        .map((t) => (typeof t === "string" ? t : t.type?.name))
-        .filter(Boolean)
-    : [];
+      ? details.types
+          .map((t) => (typeof t === "string" ? t : t.type?.name))
+          .filter(Boolean)
+      : [];
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+      <aside className="modal-card details-panel">
         <button type="button" className="modal-close" onClick={onClose}>
           Fermer
         </button>
@@ -42,27 +46,27 @@ export default function PokemonModal({ pokemon, onClose }) {
         <h2>{pokemon.name}</h2>
         <p className="modal-id">id: {pokemon.id}</p>
         {loading ? (
-          <p>Chargement des détails...</p>
+            <p>Chargement des détails...</p>
         ) : (
-          <div className="modal-details">
-            {types.length > 0 && (
-              <p>
-                <strong>Types :</strong> {types.join(", ")}
-              </p>
-            )}
-            {typeof details?.height === "number" && (
-              <p>
-                <strong>Taille :</strong> {(details.height / 10).toFixed(1)} m
-              </p>
-            )}
-            {typeof details?.weight === "number" && (
-              <p>
-                <strong>Poids :</strong> {(details.weight / 10).toFixed(1)} kg
-              </p>
-            )}
-          </div>
+            <div className="modal-details">
+              {error && <p>{error}</p>}
+              {types.length > 0 && (
+                  <p>
+                    <strong>Types :</strong> {types.join(", ")}
+                  </p>
+              )}
+              {typeof details?.height === "number" && (
+                  <p>
+                    <strong>Taille :</strong> {(details.height / 10).toFixed(1)} m
+                  </p>
+              )}
+              {typeof details?.weight === "number" && (
+                  <p>
+                    <strong>Poids :</strong> {(details.weight / 10).toFixed(1)} kg
+                  </p>
+              )}
+            </div>
         )}
-      </div>
-    </div>
+      </aside>
   );
 }
